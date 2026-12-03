@@ -1,0 +1,21 @@
+# 数据与日志不入库
+data/
+logs/
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / 前端
+node_modules/
+dist/
+*.local
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
