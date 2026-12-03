@@ -5,9 +5,7 @@
 import { Table } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { RankItem } from '../api/types'
-
-const UP = '#ef232a'
-const DOWN = '#14b143'
+import { DOWN, UP } from '../utils/format'
 
 interface Props {
   data: RankItem[]

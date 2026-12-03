@@ -7,10 +7,7 @@
 import ReactECharts from 'echarts-for-react'
 import type { EChartsOption } from 'echarts'
 import type { BarOut } from '../api/types'
-
-/** A股配色：红涨绿跌 */
-const UP = '#ef232a'
-const DOWN = '#14b143'
+import { DOWN, UP } from '../utils/format'
 
 const MA_CONFIG: Array<{ key: keyof BarOut; label: string; color: string }> = [
   { key: 'ma5', label: 'MA5', color: '#f6bd16' },

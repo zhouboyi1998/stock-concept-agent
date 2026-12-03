@@ -27,7 +27,7 @@ export default function MetricCard({
     <Card size="small" loading={loading}>
       <Statistic
         title={title}
-        value={value as number}
+        value={value as string | number}
         precision={precision}
         suffix={suffix}
         valueStyle={valueColor ? { color: valueColor } : undefined}
