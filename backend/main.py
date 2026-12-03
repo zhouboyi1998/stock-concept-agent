@@ -7,6 +7,7 @@
     python main.py snapshot                # 更新全市场实时快照
     python main.py status                  # 查看本地数据概况
     python main.py inspect 000001          # 查看单只股票数据（加 --csv 导出 Excel 可读文件）
+    python main.py api                     # 启动 FastAPI 服务（默认 http://127.0.0.1:8000）
 """
 import argparse
 import sys
@@ -37,6 +38,13 @@ def cmd_update(args: argparse.Namespace) -> None:
     update_daily_bars(init=(args.mode == "init"), limit=args.limit, workers=args.workers)
 
 
+def cmd_api(args: argparse.Namespace) -> None:
+    """启动 FastAPI 服务（uvicorn）。"""
+    import uvicorn
+
+    uvicorn.run("src.api.app:app", host=args.host, port=args.port, reload=args.reload)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="A股数据管道")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -55,6 +63,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_inspect.add_argument("code", help="股票代码，如 000001；多只用逗号分隔，如 000001,600519")
     p_inspect.add_argument("--rows", type=int, default=10, help="显示最近 N 行，默认 10")
     p_inspect.add_argument("--csv", action="store_true", help="导出完整历史为 CSV 到 data/exports/（Excel 可打开）")
+
+    p_api = sub.add_parser("api", help="启动 FastAPI 服务（前端可视化后端）")
+    p_api.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1")
+    p_api.add_argument("--port", type=int, default=8000, help="端口，默认 8000")
+    p_api.add_argument("--reload", action="store_true", help="代码热重载（开发用）")
     return parser
 
 
@@ -71,6 +84,8 @@ def main() -> None:
         for code in args.code.split(","):
             show_stock(code.strip(), rows=args.rows, export=args.csv)
             print()
+    elif args.command == "api":
+        cmd_api(args)
 
 
 if __name__ == "__main__":
