@@ -7,6 +7,9 @@ import type {
   DataHealthOut,
   HealthOut,
   MarketOverviewOut,
+  ScreenFieldsOut,
+  ScreenIn,
+  ScreenOut,
   SearchOut,
   StockDailyOut,
 } from './types'
@@ -36,3 +39,10 @@ export const fetchStockDaily = (
 
 export const fetchDataHealth = () =>
   http.get<DataHealthOut>('/health/data').then((r) => r.data)
+
+export const fetchScreenerFields = () =>
+  http.get<ScreenFieldsOut>('/screener/fields').then((r) => r.data)
+
+/** 全市场筛选：首次计算需 10~15s（之后服务端缓存 60s） */
+export const runScreen = (payload: ScreenIn) =>
+  http.post<ScreenOut>('/screener/screen', payload).then((r) => r.data)

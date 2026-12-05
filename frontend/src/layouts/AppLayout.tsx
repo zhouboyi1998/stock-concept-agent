@@ -1,9 +1,10 @@
 /**
  * 全局布局 —— 左侧导航 + 顶栏 + 内容区。
- * 导航分组按 PLAN 终态信息架构组织；V0 阶段仅展示已实现的数据组三项。
+ * 导航分组按 PLAN 终态信息架构组织：数据组（V0）+ 分析组（S1）。
  */
 import {
   DatabaseOutlined,
+  FilterOutlined,
   LineChartOutlined,
   PieChartOutlined,
 } from '@ant-design/icons'
@@ -24,11 +25,19 @@ const MENU_ITEMS: MenuProps['items'] = [
       { key: '/data-health', icon: <DatabaseOutlined />, label: '数据体检' },
     ],
   },
+  {
+    type: 'group',
+    label: '分析',
+    children: [
+      { key: '/screener', icon: <FilterOutlined />, label: '选股筛选' },
+    ],
+  },
 ]
 
 const PAGE_TITLES: Record<string, string> = {
   '/': '市场概览',
   '/stocks': '个股行情',
+  '/screener': '选股筛选',
   '/data-health': '数据体检',
 }
 

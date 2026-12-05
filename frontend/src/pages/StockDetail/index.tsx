@@ -2,6 +2,7 @@
  * 个股行情页（V0）—— 数据源：
  *   GET /api/stocks/search?q=        搜索选股
  *   GET /api/stocks/{code}/daily     K线与区间统计（不复权，默认近 250 个交易日）
+ * 支持 ?code=600519 直达（供筛选结果页跳转）。
  */
 import { useState } from 'react'
 import {
@@ -14,6 +15,7 @@ import {
   Tag,
   Typography,
 } from 'antd'
+import { useSearchParams } from 'react-router-dom'
 import { useStockDaily, useStockSearch } from '../../api/hooks'
 import KlineChart from '../../components/KlineChart'
 import MetricCard from '../../components/MetricCard'
@@ -28,7 +30,9 @@ import {
 const DEFAULT_CODE = '600519'
 
 export default function StockDetail() {
-  const [code, setCode] = useState(DEFAULT_CODE)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const code = searchParams.get('code') ?? DEFAULT_CODE
+  const setCode = (value: string) => setSearchParams({ code: value }, { replace: true })
   const [keyword, setKeyword] = useState('')
 
   const { data: search } = useStockSearch(keyword)

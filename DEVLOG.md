@@ -1,0 +1,147 @@
+# 开发待办记录
+
+> 只记录与**功能代码**相关的编程待办，按时间顺序排列。
+> 每个待办项下缩进列出该步骤最终改动的文件，格式为可点击链接 `[**文件名**](./相对路径)`（相对仓库根）；依赖安装、验证、数据操作等不改代码的步骤不列文件。
+> 不含：git 提交、远程仓库、文档撰写、规划调整等非功能事项。
+
+---
+
+## 1. M1 数据管道（数据获取与存储）
+
+- [x] 总体架构设计与技术选型（AkShare 为主 + BaoStock 兜底）
+- [x] 创建项目结构（config / datasource / storage / pipeline）+ 配置文件
+  - [**config.py**](./backend/src/config.py)
+- [x] 环境准备：Python 3.10 venv + 安装核心依赖（akshare / pandas / pyarrow 等）
+- [x] datasource/ak_client.py：AkShare 封装（限频 + tenacity 重试 + 随机退避）
+  - [**ak_client.py**](./backend/src/datasource/ak_client.py)
+- [x] storage/store.py：Parquet 存储层（原子写入、增量合并去重、最后日期查询）
+  - [**store.py**](./backend/src/storage/store.py)
+- [x] pipeline/update.py：更新管道（全量初始化 + 增量更新）
+  - [**update.py**](./backend/src/pipeline/update.py)
+- [x] main.py CLI 重构（update / status / inspect / snapshot）
+  - [**main.py**](./backend/main.py)
+- [x] 环境验证发现问题：东财接口失败（系统代理 + IP 限流双重原因）
+- [x] 修复：NO_PROXY 强制国内站点直连
+  - [**config.py**](./backend/src/config.py)
+- [x] 多源降级改造：新浪 → BaoStock → 东财 自动切换
+  - [**ak_client.py**](./backend/src/datasource/ak_client.py)
+- [x] 小批量测试验证字段口径一致
+- [x] 全量数据初始化（5583 只股票日线，2015 至今）
+
+## 2. V0 后端：FastAPI 五端点
+
+- [x] FastAPI 骨架（app.py + CORS）
+  - [**app.py**](./backend/src/api/app.py)
+- [x] storage/query.py：DuckDB 全市场截面聚合服务 + TTL 内存缓存
+  - [**query.py**](./backend/src/storage/query.py)
+- [x] api/schemas.py：13 个 pydantic 契约模型
+  - [**schemas.py**](./backend/src/api/schemas.py)
+- [x] routers/：市场概览 / 个股日线+搜索 / 数据体检 / 健康检查 五个端点
+  - [**market.py**](./backend/src/api/routers/market.py)
+  - [**stocks.py**](./backend/src/api/routers/stocks.py)
+  - [**health.py**](./backend/src/api/routers/health.py)
+- [x] main.py 新增 api 子命令（启动 uvicorn）
+  - [**main.py**](./backend/main.py)
+- [x] 五端点 curl 验证全部 200
+
+## 3. V0 前端：脚手架搭建
+
+- [x] 删除 frontend/.gitkeep，create-vite 生成 React+TS 模板（规避交互卡住：--no-interactive 等参数）
+  - [**package.json**](./frontend/package.json)
+  - [**vite.config.ts**](./frontend/vite.config.ts)
+  - [**index.html**](./frontend/index.html)
+  - [**main.tsx**](./frontend/src/main.tsx)
+- [x] 安装依赖：antd / echarts / echarts-for-react / react-router-dom / @tanstack/react-query / axios / dayjs（npmmirror 镜像）
+- [x] vite.config.ts 配置 proxy（:5173 → :8000）
+  - [**vite.config.ts**](./frontend/vite.config.ts)
+- [x] 启动 dev server，curl 验证 /api 代理连通
+
+## 4. V0 前端：应用骨架
+
+- [x] api/types.ts：13 个接口类型（与 schemas.py 一一对应）
+  - [**types.ts**](./frontend/src/api/types.ts)
+- [x] api/client.ts：axios 实例（baseURL /api）+ 5 个请求函数
+  - [**client.ts**](./frontend/src/api/client.ts)
+- [x] api/hooks.ts：TanStack Query hooks（useHealth / useMarketOverview / useStockSearch / useStockDaily / useDataHealth）
+  - [**hooks.ts**](./frontend/src/api/hooks.ts)
+- [x] layouts/AppLayout.tsx：侧边导航（数据组三项）+ 页面标题 + API 状态 Tag
+  - [**AppLayout.tsx**](./frontend/src/layouts/AppLayout.tsx)
+- [x] routes.tsx：createBrowserRouter 三路由 + 404 重定向
+  - [**routes.tsx**](./frontend/src/routes.tsx)
+- [x] main.tsx 改造：ConfigProvider(zhCN) + QueryClientProvider + RouterProvider
+  - [**main.tsx**](./frontend/src/main.tsx)
+- [x] index.css 全局重置、index.html 中文化、删除模板 App.tsx/App.css
+  - [**index.css**](./frontend/src/index.css)
+  - [**index.html**](./frontend/index.html)
+- [x] components/：KlineChart（K线+MA+成交量）/ MetricCard / RankTable
+  - [**KlineChart.tsx**](./frontend/src/components/KlineChart.tsx)
+  - [**MetricCard.tsx**](./frontend/src/components/MetricCard.tsx)
+  - [**RankTable.tsx**](./frontend/src/components/RankTable.tsx)
+- [x] 三页占位 + tsc/build 验证通过
+  - [**MarketOverview/index.tsx**](./frontend/src/pages/MarketOverview/index.tsx)
+  - [**StockDetail/index.tsx**](./frontend/src/pages/StockDetail/index.tsx)
+  - [**DataHealth/index.tsx**](./frontend/src/pages/DataHealth/index.tsx)
+
+## 5. V0 前端：三页功能实现
+
+- [x] utils/format.ts：红涨绿跌常量（#ef232a / #14b143）、字节/百分比格式化、错误提取
+  - [**format.ts**](./frontend/src/utils/format.ts)
+- [x] 市场概览页：4 指标卡 + 12 档涨跌幅分布图（前 6 档绿后 6 档红）+ 涨跌统计（含 20 日新高/新低）+ 成交额/换手率双 TOP20 榜单
+  - [**MarketOverview/index.tsx**](./frontend/src/pages/MarketOverview/index.tsx)
+- [x] 个股行情页：AutoComplete 搜索（默认 600519）+ 7 张区间统计卡 + K 线图
+  - [**StockDetail/index.tsx**](./frontend/src/pages/StockDetail/index.tsx)
+- [x] 数据体检页：9 项全局统计 + 停更股票表 + 抓取失败清单 + 缺失值统计
+  - [**DataHealth/index.tsx**](./frontend/src/pages/DataHealth/index.tsx)
+- [x] 组件联动微调：RankTable/KlineChart 改用 format 常量、MetricCard value 类型放宽
+  - [**RankTable.tsx**](./frontend/src/components/RankTable.tsx)
+  - [**KlineChart.tsx**](./frontend/src/components/KlineChart.tsx)
+  - [**MetricCard.tsx**](./frontend/src/components/MetricCard.tsx)
+- [x] tsc -b 零错误 + vite build 成功
+- [x] curl 实测四接口（overview / daily / health / search）数据正确
+
+## 6. S1-A 分析层：技术指标模块
+
+- [x] 安装 pytest（清华镜像）
+- [x] analytics/indicators.py：19 个指标向量化实现（MA5/10/20/60、EMA12/26、MACD 三列、RSI6/14、5/10 日均量、量比、5/20/60 日动量、20/60 日年化波动率）
+  - [**__init__.py**](./backend/src/analytics/__init__.py)
+  - [**indicators.py**](./backend/src/analytics/indicators.py)
+- [x] 指标注册表 INDICATORS + compute_indicators（支持按需算子集）+ latest_values（NaN→None）
+  - [**indicators.py**](./backend/src/analytics/indicators.py)
+- [x] tests/test_indicators.py：11 个单测（手算值对照：EMA 递推、MACD 恒等、RSI 边界、波动率手算等）
+  - [**pytest.ini**](./backend/pytest.ini)
+  - [**test_indicators.py**](./backend/tests/test_indicators.py)
+- [x] pytest 全部通过 + 茅台真实数据冒烟（数值自洽）+ 50 只批量性能测试（≈20ms/只）
+
+## 7. S1-B 分析层：选股筛选器（DSL v0）
+
+- [x] analytics/screeners.py：DSL v0 执行引擎（条件间 AND、value/ref 二选一、between、order_by、limit）
+  - [**screeners.py**](./backend/src/analytics/screeners.py)
+- [x] 两级过滤策略：DuckDB 最新截面 → 原始字段条件先过滤 → 仅对剩余股票并行计算引用到的指标（8 线程）→ 指标条件 → 排序
+  - [**screeners.py**](./backend/src/analytics/screeners.py)
+- [x] 结果缓存 60s + 字段目录（28 字段：9 原始 + 19 指标）
+  - [**screeners.py**](./backend/src/analytics/screeners.py)
+- [x] api/schemas.py 追加 8 个契约模型（ConditionIn / ScreenIn / ScreenOut / FieldsOut 等）
+  - [**schemas.py**](./backend/src/api/schemas.py)
+- [x] routers/screener.py：GET /api/screener/fields + POST /api/screener/screen，注册到 app.py
+  - [**screener.py**](./backend/src/api/routers/screener.py)
+  - [**app.py**](./backend/src/api/app.py)
+- [x] tests/test_screeners.py：9 个单测（原始/指标/ref 比较/between/排序截断/缓存/skipped/校验/字段目录）
+  - [**test_screeners.py**](./backend/tests/test_screeners.py)
+- [x] pytest 20 passed + curl 验证：fields 200；screen 全市场 5577→1717→命中 1225 只（首次 12.8s，缓存 0ms）；非法字段返回 400
+
+## 8. S1-C 前端：选股筛选页
+
+- [x] api/types.ts：筛选器 8 个契约类型（ScreenerField / ScreenerOp / ScreenFieldsOut / ScreenConditionIn / ScreenOrderByIn / ScreenIn / ScreenItem / ScreenOut）
+  - [**types.ts**](./frontend/src/api/types.ts)
+- [x] api/client.ts + hooks.ts：fetchScreenerFields / runScreen + useScreenerFields（5min 缓存）/ useScreen（mutation）
+  - [**client.ts**](./frontend/src/api/client.ts)
+  - [**hooks.ts**](./frontend/src/api/hooks.ts)
+- [x] pages/Screener/index.tsx：字段分组下拉（原始/指标，fields 接口驱动）+ 条件行（数值/字段二选一、between 双边界）+ 3 个预设（均线多头/放量上攻/超跌区）+ 排序条数 + 结果表（动态指标列、红涨绿跌、点击行跳个股）
+  - [**Screener/index.tsx**](./frontend/src/pages/Screener/index.tsx)
+- [x] routes.tsx 注册 /screener；AppLayout 新增「分析」导航组（选股筛选）
+  - [**routes.tsx**](./frontend/src/routes.tsx)
+  - [**AppLayout.tsx**](./frontend/src/layouts/AppLayout.tsx)
+- [x] StockDetail 支持 ?code= 直达（筛选结果行点击跳转个股行情页）
+  - [**StockDetail/index.tsx**](./frontend/src/pages/StockDetail/index.tsx)
+- [x] tsc -b 零错误 + vite build 成功
+- [x] 冒烟验收：fields 经代理 200；screen 全市场 5577 → 命中 2805（首次 33s 冷读盘，缓存 9ms 秒回）；条件/排序/动态列全对

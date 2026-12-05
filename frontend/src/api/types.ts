@@ -126,3 +126,74 @@ export interface DataHealthOut {
   /** 最新交易日各字段缺失数，如 { close: 8, volume: 8 } */
   missing_stats: Record<string, number>
 }
+
+// ---------------- 选股筛选（S1-C） ----------------
+
+/** 可筛选字段（原始行情 / 技术指标） */
+export interface ScreenerField {
+  name: string
+  cn: string
+  kind: 'raw' | 'indicator'
+  unit: string
+}
+
+/** 比较操作符 */
+export interface ScreenerOp {
+  op: string
+  cn: string
+}
+
+/** GET /api/screener/fields —— 驱动条件行表单 */
+export interface ScreenFieldsOut {
+  fields: ScreenerField[]
+  ops: ScreenerOp[]
+  default_limit: number
+  max_limit: number
+  latest_date: string
+  note: string
+}
+
+/** 单个条件：数值（value）与字段（ref）二选一；between 的 value 为 [下限, 上限] */
+export interface ScreenConditionIn {
+  field: string
+  op: string
+  value?: number | number[] | null
+  ref?: string | null
+}
+
+export interface ScreenOrderByIn {
+  field: string
+  desc: boolean
+}
+
+/** POST /api/screener/screen 请求体 */
+export interface ScreenIn {
+  conditions: ScreenConditionIn[]
+  order_by?: ScreenOrderByIn[] | null
+  limit?: number
+}
+
+/** 筛选结果行 */
+export interface ScreenItem {
+  code: string
+  name: string
+  close: number | null
+  pct_chg: number | null
+  turnover: number | null
+  amount: number | null
+  /** 条件/排序涉及的其余字段值（含指标），键为字段名 */
+  values: Record<string, number | null>
+}
+
+/** POST /api/screener/screen 响应 */
+export interface ScreenOut {
+  latest_date: string
+  universe: number
+  after_raw_filter: number
+  skipped: number
+  total: number
+  elapsed_ms: number
+  cached: boolean
+  items: ScreenItem[]
+  conditions: ScreenConditionIn[]
+}

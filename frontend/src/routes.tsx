@@ -1,13 +1,15 @@
 /**
- * 路由表 —— V0 三页：
+ * 路由表 —— V0 三页 + S1 筛选器：
  *   /            市场概览
- *   /stocks      个股行情
+ *   /stocks      个股行情（支持 ?code=600519 直达）
+ *   /screener    选股筛选（S1-C）
  *   /data-health 数据体检
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout'
 import DataHealth from './pages/DataHealth'
 import MarketOverview from './pages/MarketOverview'
+import Screener from './pages/Screener'
 import StockDetail from './pages/StockDetail'
 
 export const router = createBrowserRouter([
@@ -17,6 +19,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <MarketOverview /> },
       { path: 'stocks', element: <StockDetail /> },
+      { path: 'screener', element: <Screener /> },
       { path: 'data-health', element: <DataHealth /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

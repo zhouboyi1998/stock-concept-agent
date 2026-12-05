@@ -2,12 +2,14 @@
  * TanStack Query hooks —— 与 api/client.ts 的函数一一对应。
  * queryKey 约定：[模块, 资源, ...参数]。
  */
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   fetchDataHealth,
   fetchHealth,
   fetchMarketOverview,
+  fetchScreenerFields,
   fetchStockDaily,
+  runScreen,
   searchStocks,
 } from './client'
 
@@ -56,3 +58,14 @@ export const useDataHealth = () =>
     queryFn: fetchDataHealth,
     staleTime: 60_000,
   })
+
+/** 筛选器字段目录（基本静态，缓存 5 分钟） */
+export const useScreenerFields = () =>
+  useQuery({
+    queryKey: ['screener', 'fields'],
+    queryFn: fetchScreenerFields,
+    staleTime: 5 * 60_000,
+  })
+
+/** 执行筛选（用户点“开始筛选”触发，用 mutation 而非 query） */
+export const useScreen = () => useMutation({ mutationFn: runScreen })

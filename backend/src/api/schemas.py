@@ -5,7 +5,9 @@
 """
 from __future__ import annotations
 
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 # ---------------- 通用 ----------------
 
@@ -128,3 +130,69 @@ class DataHealthOut(BaseModel):
     stale_stocks: list[StaleStock]   # 最多返回 200 条
     failed_codes: list[str]
     missing_stats: dict[str, int]    # 最新交易日各字段缺失数
+
+
+# ---------------- 选股筛选（S1） ----------------
+
+
+class ConditionIn(BaseModel):
+    """单个筛选条件：field op (value | ref)，条件之间为 AND。"""
+
+    field: str                                            # 字段名，见 GET /api/screener/fields
+    op: Literal[">", ">=", "<", "<=", "between"]
+    value: float | list[float] | None = None              # 常数比较值；between 为 [下限, 上限]
+    ref: str | None = None                                # 与另一字段比较（与 value 二选一）
+
+
+class OrderByIn(BaseModel):
+    field: str
+    desc: bool = True
+
+
+class ScreenIn(BaseModel):
+    conditions: list[ConditionIn] = Field(min_length=1)
+    order_by: list[OrderByIn] | None = None
+    limit: int = Field(50, ge=1, le=200)
+
+
+class ScreenItem(BaseModel):
+    code: str
+    name: str
+    close: float | None
+    pct_chg: float | None
+    turnover: float | None
+    amount: float | None
+    values: dict[str, float | None]   # 条件/排序涉及的其余字段值（含指标）
+
+
+class ScreenOut(BaseModel):
+    latest_date: str
+    universe: int            # 起始宇宙（全市场股票数）
+    after_raw_filter: int    # 原始条件过滤后
+    skipped: int             # 指标数据不足被跳过
+    total: int               # 全部条件命中数（limit 前）
+    elapsed_ms: int
+    cached: bool
+    items: list[ScreenItem]
+    conditions: list[ConditionIn]     # 回显请求条件
+
+
+class FieldOut(BaseModel):
+    name: str
+    cn: str
+    kind: Literal["raw", "indicator"]
+    unit: str
+
+
+class OpOut(BaseModel):
+    op: str
+    cn: str
+
+
+class FieldsOut(BaseModel):
+    fields: list[FieldOut]
+    ops: list[OpOut]
+    default_limit: int
+    max_limit: int
+    latest_date: str
+    note: str
