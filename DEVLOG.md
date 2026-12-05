@@ -145,3 +145,39 @@
   - [**StockDetail/index.tsx**](./frontend/src/pages/StockDetail/index.tsx)
 - [x] tsc -b 零错误 + vite build 成功
 - [x] 冒烟验收：fields 经代理 200；screen 全市场 5577 → 命中 2805（首次 33s 冷读盘，缓存 9ms 秒回）；条件/排序/动态列全对
+
+## 9. S1-D 后端：双均线回测引擎
+
+- [x] analytics/metrics.py：绩效指标纯函数（总收益/年化/最大回撤/夏普/胜率/交易轮次）
+  - [**metrics.py**](./backend/src/analytics/metrics.py)
+- [x] analytics/backtest.py：双均线回测引擎（目标仓位法 T+1 次日开盘成交、涨跌停顺延、佣金万 2.5 + 卖出印花税 0.05%、净值/回撤/交易明细）
+  - [**backtest.py**](./backend/src/analytics/backtest.py)
+- [x] api/schemas.py 追加回测契约（BacktestIn / EquityPoint / TradeOut / MetricsOut / BacktestOut）
+  - [**schemas.py**](./backend/src/api/schemas.py)
+- [x] routers/backtest.py：POST /api/backtest/run，注册到 app.py
+  - [**backtest.py**](./backend/src/api/routers/backtest.py)
+  - [**app.py**](./backend/src/api/app.py)
+- [x] tests/test_backtest.py：单测（合成 K 线手算对照：T+1 成交/涨跌停顺延/费用/净值/回撤/绩效公式）
+  - [**test_backtest.py**](./backend/tests/test_backtest.py)
+- [x] pytest 全部通过（34 passed）
+- [x] curl 冒烟：600519 双均线（fast=5/slow=20，100 万本金）返回 949 交易日 / 65 笔成交（32 轮平仓）/ 净值与绩效自洽（注意：茅台一手约 17 万，10 万本金买不起一手会 0 交易）
+
+## 10. S1-E 前端：策略回测页
+
+- [x] api/types.ts：回测契约类型（BacktestIn / EquityPoint / TradeOut / MetricsOut / BacktestOut）
+  - [**types.ts**](./frontend/src/api/types.ts)
+- [x] api/client.ts + hooks.ts：runBacktest + useBacktest（mutation）
+  - [**client.ts**](./frontend/src/api/client.ts)
+  - [**hooks.ts**](./frontend/src/api/hooks.ts)
+- [x] utils/format.ts 提取 formatBig（亿/万缩写），筛选页改为复用
+  - [**format.ts**](./frontend/src/utils/format.ts)
+  - [**Screener/index.tsx**](./frontend/src/pages/Screener/index.tsx)
+- [x] components/BacktestChart.tsx：净值 + 回撤双联图（ECharts 折线/面积 + tooltip 联动 + 初始净值参考线）
+  - [**BacktestChart.tsx**](./frontend/src/components/BacktestChart.tsx)
+- [x] pages/Backtest/index.tsx：参数表单（股票搜索/快慢线/区间/本金）+ 7 张绩效卡 + 图表 + 交易明细表 + 口径标注
+  - [**Backtest/index.tsx**](./frontend/src/pages/Backtest/index.tsx)
+- [x] routes.tsx 注册 /backtest；AppLayout「分析」组新增策略回测入口
+  - [**routes.tsx**](./frontend/src/routes.tsx)
+  - [**AppLayout.tsx**](./frontend/src/layouts/AppLayout.tsx)
+- [x] tsc -b 零错误 + vite build 成功
+- [x] 冒烟验收：SPA /backtest 200；接口经代理 200（600519 全历史 2896 交易日 / 177 笔成交 / 88 轮平仓，240ms），与 S1-D 口径一致

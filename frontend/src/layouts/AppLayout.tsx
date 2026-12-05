@@ -5,6 +5,7 @@
 import {
   DatabaseOutlined,
   FilterOutlined,
+  FundOutlined,
   LineChartOutlined,
   PieChartOutlined,
 } from '@ant-design/icons'
@@ -30,6 +31,7 @@ const MENU_ITEMS: MenuProps['items'] = [
     label: '分析',
     children: [
       { key: '/screener', icon: <FilterOutlined />, label: '选股筛选' },
+      { key: '/backtest', icon: <FundOutlined />, label: '策略回测' },
     ],
   },
 ]
@@ -38,6 +40,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/': '市场概览',
   '/stocks': '个股行情',
   '/screener': '选股筛选',
+  '/backtest': '策略回测',
   '/data-health': '数据体检',
 }
 

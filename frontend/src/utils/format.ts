@@ -20,6 +20,14 @@ export function formatPct(v: number | null | undefined, withSign = true): string
   return `${withSign && v > 0 ? '+' : ''}${v.toFixed(2)}%`
 }
 
+/** 大数字 → 亿/万 缩写（成交额/资金等） */
+export function formatBig(v: number | null | undefined): string {
+  if (v == null) return '-'
+  if (Math.abs(v) >= 1e8) return `${(v / 1e8).toFixed(2)} 亿`
+  if (Math.abs(v) >= 1e4) return `${(v / 1e4).toFixed(1)} 万`
+  return v.toFixed(0)
+}
+
 /** 从 axios 错误中提取后端 detail 或本地 message */
 export function errText(error: unknown): string {
   const e = error as {

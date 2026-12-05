@@ -196,3 +196,60 @@ class FieldsOut(BaseModel):
     max_limit: int
     latest_date: str
     note: str
+
+
+# ---------------- 回测（S1-D） ----------------
+
+
+class BacktestIn(BaseModel):
+    """双均线回测请求：单股票、日频、全仓。"""
+
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    strategy: Literal["ma_cross"] = "ma_cross"
+    fast: int = Field(5, ge=2, le=120)          # 快线窗口
+    slow: int = Field(20, ge=3, le=250)         # 慢线窗口（需 fast < slow，service 层校验）
+    start: str | None = None                    # 回测区间 YYYY-MM-DD（含端点）
+    end: str | None = None
+    initial_cash: float = Field(100_000, gt=0)
+
+
+class EquityPoint(BaseModel):
+    date: str
+    nav: float          # 净值（初始资金 = 1）
+    drawdown: float     # 相对历史最高净值的回撤（≤0 小数，如 -0.12）
+
+
+class TradeOut(BaseModel):
+    date: str
+    side: Literal["buy", "sell"]
+    price: float
+    shares: int
+    amount: float
+    fee: float          # 佣金 + 印花税（卖出）
+    cash_after: float
+
+
+class MetricsOut(BaseModel):
+    final_nav: float
+    total_return: float          # 小数，0.23 = +23%
+    annual_return: float | None  # 按 252 交易日年化
+    max_drawdown: float          # ≤0 小数
+    sharpe: float | None         # 无风险利率取 0
+    win_rate: float | None       # 已平仓轮次胜率
+    trade_count: int             # 已平仓轮次（期末未平仓不计）
+    days: int                    # 回测区间交易日数
+    start_date: str
+    end_date: str
+
+
+class BacktestOut(BaseModel):
+    code: str
+    name: str
+    strategy: str
+    fast: int
+    slow: int
+    initial_cash: float
+    metrics: MetricsOut
+    equity: list[EquityPoint]
+    trades: list[TradeOut]
+    note: str                    # 口径说明（不复权/费用/T+1）

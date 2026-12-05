@@ -7,12 +7,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.routers import health, market, screener, stocks
+from src.api.routers import backtest, health, market, screener, stocks
 
 app = FastAPI(
     title="A股量化分析 Agent API",
-    version="0.2.0",
-    description="S1：V0 三页 + 选股筛选（条件 DSL）。价格口径：不复权。",
+    version="0.3.0",
+    description="S1：V0 三页 + 选股筛选（条件 DSL）+ 双均线回测。价格口径：不复权。",
 )
 
 # 前端 Vite 开发服务器（:5173）；生产环境经同源代理时可不下发 CORS
@@ -28,3 +28,4 @@ app.include_router(market.router)
 app.include_router(stocks.router)
 app.include_router(health.router)
 app.include_router(screener.router)
+app.include_router(backtest.router)

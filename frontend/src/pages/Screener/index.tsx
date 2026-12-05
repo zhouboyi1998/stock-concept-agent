@@ -26,7 +26,7 @@ import { DeleteOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useScreen, useScreenerFields } from '../../api/hooks'
 import type { ScreenConditionIn, ScreenIn, ScreenItem } from '../../api/types'
-import { colorOf, errText, formatPct } from '../../utils/format'
+import { colorOf, errText, formatBig, formatPct } from '../../utils/format'
 
 // ---------------- 条件行模型 ----------------
 
@@ -86,19 +86,12 @@ const PRESETS: Preset[] = [
   },
 ]
 
-/** 大数字 → 亿/万 缩写 */
-function fmtBig(v: number): string {
-  if (Math.abs(v) >= 1e8) return `${(v / 1e8).toFixed(2)} 亿`
-  if (Math.abs(v) >= 1e4) return `${(v / 1e4).toFixed(1)} 万`
-  return v.toFixed(0)
-}
-
 /** 按字段单位格式化指标值（ret/volatility 为小数 → 百分比） */
 function fmtField(v: number | null | undefined, unit: string): string {
   if (v == null) return '-'
   if (unit === '小数') return `${(v * 100).toFixed(2)}%`
-  if (unit === '股') return fmtBig(v)
-  if (unit === '元') return Math.abs(v) >= 1e4 ? fmtBig(v) : v.toFixed(2)
+  if (unit === '股') return formatBig(v)
+  if (unit === '元') return Math.abs(v) >= 1e4 ? formatBig(v) : v.toFixed(2)
   if (unit === '') return v.toFixed(1)
   return v.toFixed(2)
 }
@@ -253,7 +246,7 @@ export default function Screener() {
       },
       {
         title: '成交额', dataIndex: 'amount', width: 100, align: 'right',
-        render: (v: number | null) => (v == null ? '-' : fmtBig(v)),
+        render: (v: number | null) => (v == null ? '-' : formatBig(v)),
       },
     ]
     for (const f of detailCols) {

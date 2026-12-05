@@ -197,3 +197,64 @@ export interface ScreenOut {
   items: ScreenItem[]
   conditions: ScreenConditionIn[]
 }
+
+// ---------------- 策略回测（S1-E） ----------------
+
+/** POST /api/backtest/run 请求体（单股票、日频、全仓） */
+export interface BacktestIn {
+  code: string
+  strategy: 'ma_cross'
+  fast: number
+  slow: number
+  start?: string | null
+  end?: string | null
+  initial_cash: number
+}
+
+/** 净值曲线点（初始资金 = 1） */
+export interface EquityPoint {
+  date: string
+  nav: number
+  /** 回撤（≤0 小数，如 -0.12） */
+  drawdown: number
+}
+
+/** 交易明细 */
+export interface TradeOut {
+  date: string
+  side: 'buy' | 'sell'
+  price: number
+  shares: number
+  amount: number
+  fee: number
+  cash_after: number
+}
+
+/** 绩效指标（小数口径，0.23 = +23%） */
+export interface MetricsOut {
+  final_nav: number
+  total_return: number
+  annual_return: number | null
+  max_drawdown: number
+  sharpe: number | null
+  win_rate: number | null
+  trade_count: number
+  days: number
+  start_date: string
+  end_date: string
+}
+
+/** POST /api/backtest/run 响应 */
+export interface BacktestOut {
+  code: string
+  name: string
+  strategy: string
+  fast: number
+  slow: number
+  initial_cash: number
+  metrics: MetricsOut
+  equity: EquityPoint[]
+  trades: TradeOut[]
+  /** 口径说明（不复权/费用/T+1） */
+  note: string
+}

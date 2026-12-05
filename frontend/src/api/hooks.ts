@@ -9,6 +9,7 @@ import {
   fetchMarketOverview,
   fetchScreenerFields,
   fetchStockDaily,
+  runBacktest,
   runScreen,
   searchStocks,
 } from './client'
@@ -69,3 +70,6 @@ export const useScreenerFields = () =>
 
 /** 执行筛选（用户点“开始筛选”触发，用 mutation 而非 query） */
 export const useScreen = () => useMutation({ mutationFn: runScreen })
+
+/** 运行回测（用户点“运行回测”触发，用 mutation 而非 query） */
+export const useBacktest = () => useMutation({ mutationFn: runBacktest })

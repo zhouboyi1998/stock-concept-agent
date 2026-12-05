@@ -4,6 +4,8 @@
  */
 import axios from 'axios'
 import type {
+  BacktestIn,
+  BacktestOut,
   DataHealthOut,
   HealthOut,
   MarketOverviewOut,
@@ -46,3 +48,7 @@ export const fetchScreenerFields = () =>
 /** 全市场筛选：首次计算需 10~15s（之后服务端缓存 60s） */
 export const runScreen = (payload: ScreenIn) =>
   http.post<ScreenOut>('/screener/screen', payload).then((r) => r.data)
+
+/** 双均线回测（单股票、日频、全仓）：依赖本地 parquet，单次毫秒级 */
+export const runBacktest = (payload: BacktestIn) =>
+  http.post<BacktestOut>('/backtest/run', payload).then((r) => r.data)
