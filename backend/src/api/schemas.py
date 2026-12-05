@@ -7,7 +7,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from src.agent.contracts import ToolTrace
 
 # ---------------- 通用 ----------------
 
@@ -253,3 +255,30 @@ class BacktestOut(BaseModel):
     equity: list[EquityPoint]
     trades: list[TradeOut]
     note: str                    # 口径说明（不复权/费用/T+1）
+
+
+# ---------------- Chat / Agent（S2-C） ----------------
+
+
+class ChatIn(BaseModel):
+    """单轮问答请求：自然语言问题（去首尾空白后非空）。"""
+
+    question: str = Field(min_length=1, max_length=500, description="≤500 字自然语言问题")
+
+    @field_validator("question")
+    @classmethod
+    def _strip_question(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("问题不能为空")
+        return value
+
+
+class ChatOut(BaseModel):
+    """单轮问答响应：Markdown 简报 + 工具调用轨迹 + 数据口径。"""
+
+    answer: str
+    tool_trace: list[ToolTrace] = Field(default_factory=list)
+    data_quality: str = ""       # 最后一个成功工具的口径标注（兜底）
+    elapsed_ms: int               # 服务端耗时（含 LLM 与工具）
+    model: str = ""               # 本次使用的模型名，如 deepseek-chat

@@ -10,6 +10,7 @@ import {
   fetchScreenerFields,
   fetchStockDaily,
   runBacktest,
+  runChat,
   runScreen,
   searchStocks,
 } from './client'
@@ -73,3 +74,6 @@ export const useScreen = () => useMutation({ mutationFn: runScreen })
 
 /** 运行回测（用户点“运行回测”触发，用 mutation 而非 query） */
 export const useBacktest = () => useMutation({ mutationFn: runBacktest })
+
+/** 单轮自然语言问答（点击发送触发，用 mutation） */
+export const useChat = () => useMutation({ mutationFn: runChat })

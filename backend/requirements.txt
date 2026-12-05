@@ -10,3 +10,9 @@ loguru>=0.7
 fastapi>=0.115
 uvicorn>=0.30
 duckdb>=1.0
+pytest>=8.0
+
+# Agent（S2）：LangGraph 最小闭环 + OpenAI 兼容 LLM（DeepSeek/Qwen）
+langgraph>=1.0
+langchain-openai>=0.3
+python-dotenv>=1.0

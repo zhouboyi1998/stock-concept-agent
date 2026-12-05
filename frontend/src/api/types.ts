@@ -258,3 +258,31 @@ export interface BacktestOut {
   /** 口径说明（不复权/费用/T+1） */
   note: string
 }
+
+// ---------------- 智能问答 / Agent（S2-D） ----------------
+
+/** 单步工具调用轨迹（Collapse 面板展示） */
+export interface ToolTrace {
+  step: number
+  tool: string
+  args: Record<string, unknown>
+  ok: boolean
+  /** 结果一句话摘要 */
+  brief: string
+  elapsed_ms: number
+}
+
+/** POST /api/chat 请求体 */
+export interface ChatIn {
+  question: string
+}
+
+/** POST /api/chat 响应：Markdown 简报 + 工具轨迹 + 数据口径 */
+export interface ChatOut {
+  answer: string
+  tool_trace: ToolTrace[]
+  /** 最后一个成功工具的口径标注（兜底） */
+  data_quality: string
+  elapsed_ms: number
+  model: string
+}

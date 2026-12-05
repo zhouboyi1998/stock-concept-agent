@@ -6,6 +6,8 @@ import axios from 'axios'
 import type {
   BacktestIn,
   BacktestOut,
+  ChatIn,
+  ChatOut,
   DataHealthOut,
   HealthOut,
   MarketOverviewOut,
@@ -52,3 +54,7 @@ export const runScreen = (payload: ScreenIn) =>
 /** 双均线回测（单股票、日频、全仓）：依赖本地 parquet，单次毫秒级 */
 export const runBacktest = (payload: BacktestIn) =>
   http.post<BacktestOut>('/backtest/run', payload).then((r) => r.data)
+
+/** 单轮自然语言问答：LLM 规划 + 工具循环，通常 5~20s，单独放宽超时 */
+export const runChat = (payload: ChatIn) =>
+  http.post<ChatOut>('/chat', payload, { timeout: 180_000 }).then((r) => r.data)

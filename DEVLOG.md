@@ -181,3 +181,72 @@
   - [**AppLayout.tsx**](./frontend/src/layouts/AppLayout.tsx)
 - [x] tsc -b 零错误 + vite build 成功
 - [x] 冒烟验收：SPA /backtest 200；接口经代理 200（600519 全历史 2896 交易日 / 177 笔成交 / 88 轮平仓，240ms），与 S1-D 口径一致
+
+## 11. S2-A Agent 共享工具层（6 工具 + 契约 + 单测）
+
+- [x] config.py 增加 LLM 配置（env 注入 API Key / Base URL / 模型名，无 Key 降级不崩溃）；requirements.txt 追加 langgraph / langchain-openai
+  - [**config.py**](./backend/src/config.py)
+  - [**requirements.txt**](./backend/requirements.txt)
+  - [**.env.example**](./backend/.env.example)（模板不含真实 Key；.gitignore 加 `!.env.example` 例外放行）
+  - [**.gitignore**](./.gitignore)
+- [x] agent/tools.py：共享工具层 6 工具（search_stock / get_quote / calc_indicators / screen_stocks / run_backtest / get_market_overview），统一返回 {ok, tool, args, data, data_quality}；面向 LLM 裁剪返回体（不返全量K线/净值）
+  - [**tools.py**](./backend/src/agent/tools.py)
+- [x] agent/contracts.py：工具输出与调用轨迹的基础结构（ToolResult / ToolTrace）
+  - [**contracts.py**](./backend/src/agent/contracts.py)
+- [x] tests/test_agent_tools.py：工具层单测（12 个：注册表/参数校验/本地数据冒烟），全量 pytest 46 passed
+  - [**test_agent_tools.py**](./backend/tests/test_agent_tools.py)
+
+## 12. S2-B Agent 图状态机（LangGraph Plan-and-Execute + prompts）
+
+- [x] 安装依赖：langgraph（1.2.25）/ langchain-openai（1.7.4）/ python-dotenv 入 venv
+  - [**requirements.txt**](./backend/requirements.txt)
+- [x] agent/langgraph_impl/prompts.py：规划提示词（注入工具目录与最新交易日，约束 JSON 计划）+ 汇总提示词（防幻觉：数字只来自工具、末尾强制数据时点）
+  - [**prompts.py**](./backend/src/agent/langgraph_impl/prompts.py)
+- [x] agent/langgraph_impl/graph.py：状态机 plan → execute 循环 → summarize；LLM 可注入（离线测试）；计划解析容错（代码围栏/寒暄/非法条目）；未知工具与参数错误只记失败轨迹；无 Key 抛 AgentNotConfiguredError；汇总漏写口径时用最后一步成功结果的 data_quality 兜底
+  - [**graph.py**](./backend/src/agent/langgraph_impl/graph.py)
+  - [**__init__.py**](./backend/src/agent/langgraph_impl/__init__.py)
+- [x] tests/test_agent_graph.py：fake LLM 离线测试 9 个（JSON 解析容错 / 多步工具循环 / 部分失败继续 / 空计划跳过工具 / 未知工具 / 口径兜底 / 无 Key 降级）
+  - [**test_agent_graph.py**](./backend/tests/test_agent_graph.py)
+- [x] pytest 全量通过（55 passed）
+
+## 13. S2-C Chat API（POST /api/chat + 503 降级）
+
+- [x] api/schemas.py 追加 ChatIn（问题去首尾空白、1~500 字）/ ChatOut（answer + tool_trace + data_quality + elapsed_ms + model）
+  - [**schemas.py**](./backend/src/api/schemas.py)
+- [x] api/routers/chat.py：POST /api/chat；未配置 Key 503、AgentNotConfiguredError 503、其他异常 500；同步 def 路由（线程池执行，不阻塞事件循环）
+  - [**chat.py**](./backend/src/api/routers/chat.py)
+- [x] app.py 注册 chat 路由，版本 0.4.0，描述更新到 S2
+  - [**app.py**](./backend/src/api/app.py)
+- [x] tests/test_chat_api.py：8 个 TestClient 用例（空白/超长 422、去空白、无 Key 503、竞态 503、200 契约、500、路由注册），全量 63 passed
+  - [**test_chat_api.py**](./backend/tests/test_chat_api.py)
+- [x] 冒烟：真实 Key 走通 `POST /api/chat`（deepseek-chat，规划 2 步 get_quote + calc_indicators，7.08s，答案带数据口径）；无 Key 503 由单测覆盖；顺手修正轨迹摘要区间起点显示为「截至 最新日」
+
+## 14. S2-D 前端 Chat 页（Markdown 简报 + 工具轨迹）
+
+- [x] 安装 react-markdown + remark-gfm（答案含表格，需 GFM）
+- [x] api/types.ts 追加 ToolTrace / ChatIn / ChatOut；client.ts runChat（180s 超时）；hooks.ts useChat（mutation）
+  - [**types.ts**](./frontend/src/api/types.ts)
+  - [**client.ts**](./frontend/src/api/client.ts)
+  - [**hooks.ts**](./frontend/src/api/hooks.ts)
+- [x] pages/Chat/index.tsx：问题输入（Ctrl+Enter 发送）+ 示例问题 + Markdown 简报 + 工具轨迹折叠（状态/参数/摘要/耗时）+ 模型与口径标签 + 503 配置引导
+  - [**Chat/index.tsx**](./frontend/src/pages/Chat/index.tsx)
+- [x] index.css 追加 .md-body 样式（表格/代码块/引用）
+  - [**index.css**](./frontend/src/index.css)
+- [x] routes.tsx 注册 /chat；AppLayout 新增「智能」组 → AI 问答
+  - [**routes.tsx**](./frontend/src/routes.tsx)
+  - [**AppLayout.tsx**](./frontend/src/layouts/AppLayout.tsx)
+- [x] tsc -b + vite build 零错误（echarts 大 chunk 警告为既有现象）
+- [x] 启动前后端冒烟：SPA /chat 200；经 Vite 代理 POST /api/chat 200（deepseek-chat，17.1s，get_market_overview 首算 12.2s，答案含 Markdown 表格）
+
+## 15. S2-E 联调收尾（回测/筛选问答 + 文档同步）
+
+- [x] 冒烟：双均线回测问答（run_backtest，600519 5/20，100 万）——规划参数准确（fast=5 / slow=20 / initial_cash=1000000），工具 258ms，指标与 S1-D 一致（累计 231.75% / 年化 11.00% / 回撤 -51.66% / 88 轮），答案带数据口径
+- [x] 冒烟：条件筛选问答（screen_stocks）发现并修复字段名臆造：规划器生成 `turnover_rate`（实际为 `turnover`），工具正确拒绝并如实报错；修复方式——工具描述注入合法字段清单 + 规划提示词补字段约束规则；重测通过（close>ma60 且 turnover>2%，命中 630 只 / 全市场 5577 只，按换手率降序取前 10，16.3s）
+  - [**tools.py**](./backend/src/agent/tools.py)
+  - [**prompts.py**](./backend/src/agent/langgraph_impl/prompts.py)
+  - [**test_agent_tools.py**](./backend/tests/test_agent_tools.py)
+- [x] README 同步到 S2：技术栈补 LangGraph / DeepSeek；新增「配置 AI 问答 Key」步骤（.env.example 模板 + 配置项表 + 503 说明）；访问验收表补 /screener /backtest /chat；模块表补 analytics / agent；里程碑 M2 / V1 / M3 勾选
+  - [**README.md**](./README.md)
+- [x] PLAN.md 11.1 阶段状态更新（V1 / V2 已完成，V3 后移）
+  - [**PLAN.md**](./PLAN.md)
+- [x] pytest 全量通过（64 passed，含新增字段清单断言）

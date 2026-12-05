@@ -1,6 +1,6 @@
 /**
  * 全局布局 —— 左侧导航 + 顶栏 + 内容区。
- * 导航分组按 PLAN 终态信息架构组织：数据组（V0）+ 分析组（S1）。
+ * 导航分组按 PLAN 终态信息架构组织：数据组（V0）+ 分析组（S1）+ 智能组（S2）。
  */
 import {
   DatabaseOutlined,
@@ -8,6 +8,7 @@ import {
   FundOutlined,
   LineChartOutlined,
   PieChartOutlined,
+  RobotOutlined,
 } from '@ant-design/icons'
 import { Layout, Menu, Space, Tag, Typography } from 'antd'
 import type { MenuProps } from 'antd'
@@ -34,6 +35,11 @@ const MENU_ITEMS: MenuProps['items'] = [
       { key: '/backtest', icon: <FundOutlined />, label: '策略回测' },
     ],
   },
+  {
+    type: 'group',
+    label: '智能',
+    children: [{ key: '/chat', icon: <RobotOutlined />, label: 'AI 问答' }],
+  },
 ]
 
 const PAGE_TITLES: Record<string, string> = {
@@ -41,6 +47,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/stocks': '个股行情',
   '/screener': '选股筛选',
   '/backtest': '策略回测',
+  '/chat': 'AI 问答',
   '/data-health': '数据体检',
 }
 

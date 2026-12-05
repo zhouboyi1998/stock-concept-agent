@@ -16,3 +16,81 @@ body {
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   background: #f5f5f5;
 }
+
+/* Markdown 简报样式（AI 问答页） */
+.md-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4 {
+  margin: 12px 0 8px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.md-body h1 {
+  font-size: 20px;
+}
+
+.md-body h2 {
+  font-size: 18px;
+}
+
+.md-body h3 {
+  font-size: 16px;
+}
+
+.md-body p {
+  margin: 6px 0;
+}
+
+.md-body ul,
+.md-body ol {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+
+.md-body table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.md-body th,
+.md-body td {
+  padding: 6px 10px;
+  border: 1px solid #f0f0f0;
+  text-align: left;
+}
+
+.md-body th {
+  font-weight: 600;
+  background: #fafafa;
+}
+
+.md-body code {
+  padding: 1px 4px;
+  font-size: 12px;
+  background: #f5f5f5;
+  border-radius: 3px;
+}
+
+.md-body pre {
+  padding: 10px;
+  overflow: auto;
+  background: #f5f5f5;
+  border-radius: 6px;
+}
+
+.md-body blockquote {
+  margin: 8px 0;
+  padding: 4px 12px;
+  color: #666;
+  border-left: 3px solid #d9d9d9;
+}
